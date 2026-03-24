@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Startup Automation</title>
+
+<style>
+body {
+  font-family: 'Segoe UI';
+  background: #0f1117;
+  color: #e2e8f0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  color: #7c3aed;
+}
+
+.card {
+  background: #1a1d27;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+  border: 1px solid #2d3148;
+}
+
+input {
+  padding: 10px;
+  width: 60%;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 10px;
+  background: #7c3aed;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.task {
+  background: #111827;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚀 AI + Blockchain Startup Automation</h1>
+
+<div class="card">
+  <input id="taskInput" placeholder="Enter customer task..." />
+  <button onclick="processTask()">Analyze</button>
+
+  <p id="result"></p>
+</div>
+
+<div class="card stats">
+  <p>Total Tasks: <span id="count">0</span></p>
+  <p>Time Saved: <span id="time">0</span> mins</p>
+  <p>Leads: <span id="leads">0</span></p>
+  <p>Support: <span id="support">0</span></p>
+  <p>Spam: <span id="spam">0</span></p>
+</div>
+
+<div class="card">
+  <input id="search" placeholder="Search tasks..." onkeyup="renderTasks()" />
+  <div id="history"></div>
+</div>
+
+</div>
+
+<script>
+
+let count = 0, leads=0, support=0, spam=0;
+
+function classifyTask(text){
+  text=text.toLowerCase();
+  if(text.includes("buy")||text.includes("order")) return ["Lead","Customer shows buying intent"];
+  if(text.includes("refund")||text.includes("issue")) return ["Support","Customer needs help"];
+  return ["Spam","Irrelevant message"];
+}
+
+function getPriority(text){
+  text=text.toLowerCase();
+  if(text.includes("urgent")) return "High 🔴";
+  if(text.includes("soon")) return "Medium 🟡";
+  return "Low 🟢";
+}
+
+function generateHash(){
+  return "0x"+Math.random().toString(16).substring(2,10);
+}
+
+function processTask(){
+  const input=document.getElementById("taskInput").value;
+  if(!input) return alert("Enter task");
+
+  const [type,reason]=classifyTask(input);
+  const priority=getPriority(input);
+
+  document.getElementById("result").innerText=
+  `Type: ${type} | Priority: ${priority} | Reason: ${reason}`;
+
+  count++;
+
+  if(type==="Lead") leads++;
+  if(type==="Support") support++;
+  if(type==="Spam") spam++;
+
+  const task={
+    text:input,
+    type,
+    priority,
+    reason,
+    hash:generateHash(),
+    time:new Date().toLocaleString()
+  };
+
+  let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+  tasks.push(task);
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+
+  updateStats();
+  renderTasks();
+}
+
+function updateStats(){
+  document.getElementById("count").innerText=count;
+  document.getElementById("time").innerText=count*2;
+  document.getElementById("leads").innerText=leads;
+  document.getElementById("support").innerText=support;
+  document.getElementById("spam").innerText=spam;
+}
+
+function renderTasks(){
+  const search=document.getElementById("search").value.toLowerCase();
+  const history=document.getElementById("history");
+
+  let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+  history.innerHTML="";
+
+  tasks.reverse().forEach(t=>{
+    if(!t.text.toLowerCase().includes(search)) return;
+
+    const div=document.createElement("div");
+    div.className="task";
+
+    div.innerHTML=`
+      <b>${t.text}</b><br>
+      ${t.type} | ${t.priority}<br>
+      ${t.reason}<br>
+      <small>${t.hash} | ${t.time}</small>
+    `;
+
+    history.appendChild(div);
+  });
+}
+
+window.onload=()=>{
+  let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+  count=tasks.length;
+
+  tasks.forEach(t=>{
+    if(t.type==="Lead") leads++;
+    if(t.type==="Support") support++;
+    if(t.type==="Spam") spam++;
+  });
+
+  updateStats();
+  renderTasks();
+};
+
+</script>
+
+</body>
+</html>
